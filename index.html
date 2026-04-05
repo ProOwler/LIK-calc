@@ -1,62 +1,89 @@
 <!DOCTYPE html>
 <html>
-  <head>
-    <title>Калькулятор сопряжений</title>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-  </head>
-  
-  <body>
-    <div class="container">
-      <h2>Ссылки</h2>
-      <ul>
-        <li><a href="https://proowler.github.io/LIK-calc">Страница на Github Pages</a></li>
-        <li><a href="https://github.com/ProOwler/LIK-calc">Репозиторий</a></li>
-      </ul>
-      <h2>Калькулятор</h2>
-      <div class="calc-container">
-        <div class="calc-ui">
-          <div class="controls">
-            <h4>Заготовка</h4>
-            <label>W: <input type="number" id="c-w" value="210" step="0.001" min="0.001"></label>
-            <label>H: <input type="number" id="c-h" value="150" step="0.001" min="0.001"></label>
-            
-            <h4>Вырезы</h4>
-            <div id="cuts-list"></div>
-            
-            <div style="position:relative; display:inline-block;">
-              <button id="add-cut" class="btn">+ Добавить вырез</button>
-              <div id="type-menu" style="display:none; position:absolute; top:100%; left:0; background:#fff; border:1px solid #cbd5e1; border-radius:6px; box-shadow:0 4px 12px rgba(0,0,0,0.15); z-index:10; min-width:160px; padding:0.3rem 0;">
-                <div class="menu-item" data-type="u">П-образный</div>
-                <div class="menu-item" data-type="tri">Треугольный</div>
-                <div class="menu-item" data-type="L">Г-образный</div>
-                <div class="menu-item" data-type="arc">Дуговой</div>
-                <div class="menu-item" data-type="poly">Произвольный</div>
-              </div>
-            </div>
-            
-            <button id="do-calc" class="btn primary">Рассчитать</button>
-            <button id="export-desc" class="btn">Экспорт</button>
-            <div id="err" class="err"></div>
+<head>
+  <title>Калькулятор сопряжений</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <script src="logic.js" defer="defer"></script>
+</head>
+
+<body>
+  <div class="container">
+    <h2>Калькулятор</h2>
+    <div class="calc-container">
+      <div class="calc-ui">
+        <div class="controls">
+          <h4>Заготовка</h4>
+          <label>W: <input type="number" id="c-w" value="210" step="0.001" min="0.001"></label>
+          <label>H: <input type="number" id="c-h" value="150" step="0.001" min="0.001"></label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.3rem;margin:0.4rem 0">
+            <label style="font-size:0.8rem">Низ: 
+              <select id="paint-bottom" class="edge-paint">
+                <option value="no">⬤ нет кромки</option>
+                <option value="0.4">🟢 0.4 мм</option>
+                <option value="2">🔵 2 мм</option>
+              </select>
+            </label>
+            <label style="font-size:0.8rem">Верх: 
+              <select id="paint-top" class="edge-paint">
+                <option value="no">⬤ нет кромки</option>
+                <option value="0.4">🟢 0.4 мм</option>
+                <option value="2">🔵 2 мм</option>
+              </select>
+            </label>
+            <label style="font-size:0.8rem">Лево: 
+              <select id="paint-left" class="edge-paint">
+                <option value="no">⬤ нет кромки</option>
+                <option value="0.4">🟢 0.4 мм</option>
+                <option value="2">🔵 2 мм</option>
+              </select>
+            </label>
+            <label style="font-size:0.8rem">Право: 
+              <select id="paint-right" class="edge-paint">
+                <option value="no">⬤ нет кромки</option>
+                <option value="0.4">🟢 0.4 мм</option>
+                <option value="2">🔵 2 мм</option>
+              </select>
+            </label>
           </div>
           
-          <div class="preview">
-            <h4>Визуализация</h4>
-            <div id="svg-area"></div>
-            <div id="poly-notes" style="margin-top:0.5rem; font-size:0.85rem; color:#b45309; font-weight:500;"></div>
-            <h4>Траектории вырезов (строго CCW, удаляемое ← слева)</h4>
-            <pre id="path-out">—</pre>
+          <h4>Вырезы</h4>
+          <div id="cuts-list"></div>
+          
+          <div style="position:relative; display:inline-block;">
+            <button id="add-cut" class="btn">+ Добавить вырез</button>
+            <div id="type-menu" style="display:none; position:absolute; top:100%; left:0; background:#fff; border:1px solid #cbd5e1; border-radius:6px; box-shadow:0 4px 12px rgba(0,0,0,0.15); z-index:10; min-width:160px; padding:0.3rem 0;">
+              <div class="menu-item" data-type="u">П-образный</div>
+              <div class="menu-item" data-type="tri">Треугольный</div>
+              <div class="menu-item" data-type="L">Г-образный</div>
+              <div class="menu-item" data-type="arc">Дуговой</div>
+              <div class="menu-item" data-type="poly">Произвольный</div>
+            </div>
           </div>
+          
+          <button id="do-calc" class="btn primary">Рассчитать</button>
+          <button id="export-desc" class="btn">Экспорт</button>
+          <div id="err" class="err"></div>
         </div>
+        
+        <div class="preview">
+          <h4>Визуализация</h4>
+          <div id="svg-area"></div>
+          <div id="poly-notes" style="margin-top:0.5rem; font-size:0.85rem; color:#b45309; font-weight:500;"></div>
+          <h4>Траектории вырезов (строго CCW, удаляемое слева)</h4>
+          <pre id="path-out">—</pre>
+        </div>
+      </div>
 
-        <style>
+      <style>
         .calc-ui { display:grid; grid-template-columns: 1fr 1.2fr; gap:1rem; font-family: system-ui, sans-serif; }
         @media (max-width: 900px){ .calc-ui { grid-template-columns: 1fr; } }
         .controls, .preview { background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:1rem; }
         .controls h4, .preview h4 { margin:0 0 0.8rem; color:#1e293b; }
         .controls label { display:block; margin:0.3rem 0; font-size:0.85rem; }
         .controls input[type="number"], .controls select { width:100%; padding:0.25rem; box-sizing:border-box; border:1px solid #cbd5e1; border-radius:4px; font-size:0.85rem; }
+        .controls input[type="checkbox"] { margin-right:0.3rem; cursor:pointer; }
         .btn { margin-top:0.6rem; padding:0.35rem 0.8rem; background:#64748b; color:#fff; border:none; border-radius:4px; cursor:pointer; font-size:0.85rem; }
         .btn.primary { background:#2563eb; }
         .btn:hover { opacity:0.95; }
@@ -75,414 +102,430 @@
         .btn-danger { background:#dc2626; }
         #type-menu .menu-item { padding:0.4rem 0.8rem; cursor:pointer; font-size:0.85rem; }
         #type-menu .menu-item:hover { background:#f1f5f9; }
-        </style>
+        
+        .fillet-section { border-top:1px dashed #cbd5e1; margin-top:0.4rem; padding-top:0.4rem; }
+        .fillet-point { display:flex; gap:0.3rem; align-items:center; padding:0.2rem 0; font-size:0.8rem; }
+        .fillet-point label { margin:0; display:flex; align-items:center; }
+        .fillet-point input[type="checkbox"] { width:auto; }
+        .fillet-point input[type="number"] { width:60px; padding:0.15rem; font-size:0.8rem; }
+        
+        .paint-section { border-top:1px dashed #cbd5e1; margin-top:0.4rem; padding-top:0.4rem; }
+        .paint-row { display:flex; gap:0.3rem; align-items:center; margin:0.2rem 0; }
+        .paint-row select { flex:1; padding:0.2rem; font-size:0.8rem; border:1px solid #cbd5e1; border-radius:3px; }
+        .paint-label { font-weight:500; font-size:0.8rem; margin-bottom:0.2rem; }
+        
+        .edge-paint { width: auto !important; padding: 0.1rem 0.3rem; font-size: 0.75rem !important; vertical-align: middle; border-radius: 3px; }
+      </style>
 
-        <script>
+      <script>
         (function(){
-          const $ = sel => document.querySelector(sel);
-          const $$ = sel => Array.from(document.querySelectorAll(sel));
-          const fmt = v => Number(v).toFixed(3);
-          const EPS = 1e-6;
+          var $ = function(sel){ return document.querySelector(sel); };
+          var $$ = function(sel){ return Array.from(document.querySelectorAll(sel)); };
+          var fmt = function(v){ return Number(v).toFixed(3); };
+          var EPS = 1e-6;
 
-          function showError(msg) {
+          function showError(msg){
             $('#err').textContent = msg;
-            $('#svg-area').innerHTML = `<div style="color:#dc2626; font-weight:500; text-align:center; padding:1rem; font-size:0.9rem;">⚠️ ${msg}</div>`;
+            $('#svg-area').innerHTML = '<div style="color:#dc2626; font-weight:500; text-align:center; padding:1rem; font-size:0.9rem;">⚠️ '+msg+'</div>';
             $('#path-out').textContent = '';
             $('#poly-notes').innerHTML = '';
           }
 
-          function renumberCuts() {
-            const cards = $$('.cut-card');
-            cards.forEach((el, i) => {
-              const idx = i + 1;
+          function renumberCuts(){
+            var cards = $$('.cut-card');
+            cards.forEach(function(el, i){
+              var idx = i + 1;
               el.dataset.id = idx;
-              const titleSpan = el.querySelector('.cut-header span');
-              if (titleSpan) {
-                const typeName = el.dataset.type === 'u' ? 'П-образный' :
-                                 el.dataset.type === 'tri' ? 'Треугольный' :
-                                 el.dataset.type === 'L' ? 'Г-образный' :
-                                 el.dataset.type === 'arc' ? 'Дуговой' : 'Произвольный';
-                titleSpan.textContent = `#${idx} [${typeName}]`;
+              var titleSpan = el.querySelector('.cut-header span');
+              if(titleSpan){
+                var tn = el.dataset.type==='u'?'П-образный':el.dataset.type==='tri'?'Треугольный':el.dataset.type==='L'?'Г-образный':el.dataset.type==='arc'?'Дуговой':'Произвольный';
+                titleSpan.textContent = '#'+idx+' ['+tn+']';
               }
             });
           }
 
-          // === ГЕОМЕТРИЯ: проверка самопересечений ===
-          function crossProduct(a, b, c) {
-            return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
-          }
-          function onSegment(a, b, c) {
-            return c.x <= Math.max(a.x, b.x) + EPS && c.x >= Math.min(a.x, b.x) - EPS &&
-                   c.y <= Math.max(a.y, b.y) + EPS && c.y >= Math.min(a.y, b.y) - EPS;
-          }
-          function doIntersect(p1, q1, p2, q2) {
-            const d1 = crossProduct(p1, q1, p2), d2 = crossProduct(p1, q1, q2);
-            const d3 = crossProduct(p2, q2, p1), d4 = crossProduct(p2, q2, q1);
-            if (((d1 > EPS && d2 < -EPS) || (d1 < -EPS && d2 > EPS)) &&
-                ((d3 > EPS && d4 < -EPS) || (d3 < -EPS && d4 > EPS))) return true;
-            if (Math.abs(d1) < EPS && onSegment(p1, q1, p2)) return true;
-            if (Math.abs(d2) < EPS && onSegment(p1, q1, q2)) return true;
-            if (Math.abs(d3) < EPS && onSegment(p2, q2, p1)) return true;
-            if (Math.abs(d4) < EPS && onSegment(p2, q2, q1)) return true;
-            return false;
-          }
-          function hasSelfIntersection(pts) {
-            for (let i = 0; i < pts.length - 1; i++) {
-              for (let j = i + 2; j < pts.length - 1; j++) {
-                if (doIntersect(pts[i], pts[i+1], pts[j], pts[j+1])) return true;
+          var normVec = function(v){ var l=Math.hypot(v.x,v.y); return l<EPS?{x:0,y:0}:{x:v.x/l,y:v.y/l}; };
+          var dist = function(a,b){ return Math.hypot(b.x-a.x, b.y-a.y); };
+
+          // ✅ ЯДРО СКРУГЛЕНИЙ: точный расчёт, внешние граничные дуги, направление согласовано с визуализацией
+          function applyFillets(segs, fillets, bStartDir, bEndDir){
+            if(!fillets || fillets.length===0) return segs;
+            var verts = segs.map(function(s){return {x:s.from.x, y:s.from.y};});
+            verts.push({x:segs[segs.length-1].to.x, y:segs[segs.length-1].to.y});
+            var n = verts.length;
+            var d = new Array(n).fill(0);
+
+            // 1. Расчёт расстояний укорочения
+            for(var i=0; i<n; i++){
+              var f = fillets.find(function(fil){return fil.pointIdx===i && fil.enabled && fil.radius>EPS;});
+              if(!f) continue;
+              var r = f.radius;
+              var u_in, u_out;
+              if(i===0){
+                if(!bStartDir) continue;
+                u_in = normVec(bStartDir);
+                u_out = normVec({x:verts[1].x-verts[0].x, y:verts[1].y-verts[0].y});
+              } else if(i===n-1){
+                if(!bEndDir) continue;
+                u_in = normVec({x:verts[i].x-verts[i-1].x, y:verts[i].y-verts[i-1].y});
+                u_out = normVec(bEndDir);
+              } else {
+                u_in = normVec({x:verts[i].x-verts[i-1].x, y:verts[i].y-verts[i-1].y});
+                u_out = normVec({x:verts[i+1].x-verts[i].x, y:verts[i+1].y-verts[i].y});
               }
+              var cr = u_in.x*u_out.y - u_in.y*u_out.x;
+              var dt = u_in.x*u_out.x + u_in.y*u_out.y;
+              var half = Math.abs(Math.atan2(cr, dt))/2;
+              if(half < EPS) continue;
+              d[i] = r / Math.tan(half);
             }
-            return false;
-          }
 
-          // === ГЕОМЕТРИЯ: генерация сегментов (строго CCW, удаляемое ← слева) ===
-          function getCutSegments(cut, W, H) {
-            const segs = [];
-            const addLine = (f, t) => segs.push({type:'LINE', from:f, to:t, angle:0});
-            const addArc  = (f, t, r, sw) => segs.push({type:'ARC', from:f, to:t, r, sweep:sw, angle:0});
+            var res = [];
 
-            if (cut.type === 'u') {
-              const { edge, offsetFrom, offset, X, Y } = cut;
-              if (X <= EPS || Y <= EPS) throw new Error("X и Y должны быть > 0");
+            // 2. ВХОДНАЯ ДУГА (внешняя, на грани заготовки)
+            if(d[0]>EPS && bStartDir){
+              var v0 = verts[0];
+              var u_in = normVec(bStartDir);
+              var u_out = normVec({x:verts[1].x-v0.x, y:verts[1].y-v0.y});
+              var cr = u_in.x*u_out.y - u_in.y*u_out.x;
+              var dt = u_in.x*u_out.x + u_in.y*u_out.y;
+              // ✅ Правка пользователя: начало дуги смещено на d[0] от вершины вдоль входного направления
+              var sP = {x:v0.x + u_in.x*d[0], y:v0.y + u_in.y*d[0]};
+              var eP = {x:v0.x + u_out.x*d[0], y:v0.y + u_out.y*d[0]};
+              var r = fillets.find(function(x){return x.pointIdx===0;}).radius;
+              // ✅ Знак угла: для внешних дуг (0 и n-1) используем cr без инверсии -> "+" для CW
+              var angle = (Math.atan2(cr, dt) * 180 / Math.PI).toFixed(3);
+              res.push({type:'ARC', from:sP, to:eP, r:r, sweep:(cr<0?1:0), angle:angle});
+            }
+
+            // 3. ВНУТРЕННИЕ ОТРЕЗКИ И СОПРЯЖЕНИЯ
+            for(var i=0; i<segs.length; i++){
+              var seg = segs[i];
+              var from = verts[i], to = verts[i+1];
               
-              const sx = (edge === 'bottom' || edge === 'top') ? 
-                         (offsetFrom === 'left' ? offset : W - offset - X) : 0;
-              const sy = (edge === 'left' || edge === 'right') ? 
-                         (offsetFrom === 'top' ? H - offset - Y : offset) : 0;
+              // ✅ Если сегмент дуговой и скруглений на концах нет, сохраняем его как есть
+              if(seg.type === 'ARC' && d[i] < EPS && d[i+1] < EPS) {
+                res.push(seg);
+                continue;
+              }
 
-              if (edge === 'bottom') {
-                addLine({x:sx+X, y:0}, {x:sx+X, y:Y});
-                addLine({x:sx+X, y:Y}, {x:sx, y:Y});
-                addLine({x:sx, y:Y}, {x:sx, y:0});
-              } else if (edge === 'top') {
-                addLine({x:sx, y:H}, {x:sx, y:H-Y});
-                addLine({x:sx, y:H-Y}, {x:sx+X, y:H-Y});
-                addLine({x:sx+X, y:H-Y}, {x:sx+X, y:H});
-              } else if (edge === 'left') {
-                addLine({x:0, y:sy}, {x:X, y:sy});
-                addLine({x:X, y:sy}, {x:X, y:sy+Y});
-                addLine({x:X, y:sy+Y}, {x:0, y:sy+Y});
-              } else if (edge === 'right') {
-                addLine({x:W, y:sy+Y}, {x:W-X, y:sy+Y});
-                addLine({x:W-X, y:sy+Y}, {x:W-X, y:sy});
-                addLine({x:W-X, y:sy}, {x:W, y:sy});
+              var dx = to.x-from.x, dy = to.y-from.y;
+              var len = Math.hypot(dx, dy);
+              var u = {x:dx/len, y:dy/len};
+              var sP = {x:from.x + u.x*d[i], y:from.y + u.y*d[i]};
+              var eP = {x:to.x - u.x*d[i+1], y:to.y - u.y*d[i+1]};
+
+              if(dist(sP, eP) > EPS) res.push({type:'LINE', from:sP, to:eP, angle:'0.000'});
+
+              if(d[i+1]>EPS && i < segs.length-1){
+                var nv = verts[i+1];
+                var un = normVec({x:verts[i+2].x-nv.x, y:verts[i+2].y-nv.y});
+                var aE = {x:nv.x + un.x*d[i+1], y:nv.y + un.y*d[i+1]};
+                var r = fillets.find(function(x){return x.pointIdx===i+1;}).radius;
+                var cr = u.x*un.y - u.y*un.x;
+                var dt = u.x*un.x + u.y*un.y;
+                // ✅ Знак угла: для внутренней дуги (точка 1) используем -cr -> "-" для CCW
+                var angle = (Math.atan2(-cr, dt) * 180 / Math.PI).toFixed(3);
+                // ✅ FIX для внутренних филлетов: инвертируем sweep для корректной отрисовки
+                res.push({type:'ARC', from:eP, to:aE, r:r, sweep:(cr<0?0:1), angle:angle});
               }
             }
-            else if (['tri','L','arc'].includes(cut.type)) {
-              const { corner, x, y, r, convex } = cut;
-              let p1, p2, p3;
-              if (corner === 'bl') { p1={x:x,y:0}; p2={x:x,y:y}; p3={x:0,y:y}; }
-              if (corner === 'tl') { p1={x:0,y:H-y}; p2={x:x,y:H-y}; p3={x:x,y:H}; }
-              if (corner === 'tr') { p1={x:W-x,y:H}; p2={x:W-x,y:H-y}; p3={x:W,y:H-y}; }
-              if (corner === 'br') { p1={x:W,y:y}; p2={x:W-x,y:y}; p3={x:W-x,y:0}; }
 
-              if (cut.type === 'tri') {
-                addLine(p1, p3);
-              } else if (cut.type === 'L') {
-                addLine(p1, p2);
-                addLine(p2, p3);
-              } else if (cut.type === 'arc') {
-                const dx = p3.x - p1.x, dy = p3.y - p1.y;
-                const len = Math.hypot(dx, dy);
-                if (len < EPS) throw new Error("Точки начала и конца дуги совпадают");
-                if (2 * r < len - EPS) throw new Error(`Мин. радиус: ${fmt(len/2)}`);
-                
-                const h = Math.sqrt(Math.max(0, r*r - (len/2)*(len/2)));
-                // Нормаль, указывающая ВЛЕВО от направления движения p1 -> p3
-                const nx = -dy / len;
-                const ny =  dx / len;
-                // convex=true -> дуга выгибается влево (в удаляемую зону)
-                const sign = convex ? 1 : -1;
-                
-                const cx = (p1.x + p3.x) / 2 + sign * h * nx;
-                const cy = (p1.y + p3.y) / 2 + sign * h * ny;
-                
-                // Векторы от центра к начальной и конечной точкам
-                const v1x = p1.x - cx, v1y = p1.y - cy;
-                const v2x = p3.x - cx, v2y = p3.y - cy;
-                
-                // Знаковый центральный угол: CCW > 0, CW < 0 (стандартная математика)
-                const cross = v1x * v2y - v1y * v2x;
-                const dot   = v1x * v2x + v1y * v2y;
-                const theta = Math.atan2(cross, dot);
-                
-                // По ТЗ: CCW -> "-", CW -> "+"
-                const angleDeg = theta * 180 / Math.PI;
+            // 4. ВЫХОДНАЯ ДУГА (внешняя, на грани заготовки)
+            if(d[n-1]>EPS && bEndDir){
+              var vn = verts[n-1];
+              var u_in = normVec({x:vn.x-verts[n-2].x, y:vn.y-verts[n-2].y});
+              var u_out = normVec(bEndDir);
+              var cr = u_in.x*u_out.y - u_in.y*u_out.x;
+              var dt = u_in.x*u_out.x + u_in.y*u_out.y;
+              var sP = {x:vn.x - u_in.x*d[n-1], y:vn.y - u_in.y*d[n-1]};
+              // ✅ Правка пользователя: координата выхода смещена назад вдоль выходного направления
+              var eP = {x:vn.x - u_out.x*d[n-1], y:vn.y - u_out.y*d[n-1]};
+              var r = fillets.find(function(x){return x.pointIdx===n-1;}).radius;
+              // ✅ Знак угла: для внешних дуг используем cr без инверсии -> "+" для CW
+              var angle = (Math.atan2(cr, dt) * 180 / Math.PI).toFixed(3);
+              res.push({type:'ARC', from:sP, to:eP, r:r, sweep:(cr<0?1:0), angle:angle});
+            }
+            return res;
+          }
 
-                addArc(p1, p3, r, convex ? 1 : 0);
-                segs[segs.length-1].angle = angleDeg.toFixed(3);
+          function getCutSegments(cut, W, H){
+            var segs = [];
+            var addLine = function(f,t){ segs.push({type:'LINE', from:f, to:t, angle:'0.000'}); };
+            var addArc = function(f,t,r,sw,ang){ segs.push({type:'ARC', from:f, to:t, r:r, sweep:sw, angle:ang}); };
+            var bS = null, bE = null;
+
+            if(cut.type === 'u'){
+              var edge=cut.edge, offDir=cut.offsetFrom, off=cut.offset, X=cut.X, Y=cut.Y;
+              if(X<=EPS||Y<=EPS) throw new Error('X и Y должны быть > 0');
+              var sx = (edge==='bottom'||edge==='top') ? (offDir==='left'?off:W-off-X) : 0;
+              var sy = (edge==='left'||edge==='right') ? (offDir==='top'?H-off-Y:off) : 0;
+
+              // ✅ Исправлено: bE теперь совпадает с bS, так как движение по краю заготовки до и после выреза идёт в одном направлении
+              if(edge==='bottom'){ bS={x:1,y:0}; bE={x:1,y:0};
+                addLine({x:sx+X,y:0},{x:sx+X,y:Y}); addLine({x:sx+X,y:Y},{x:sx,y:Y}); addLine({x:sx,y:Y},{x:sx,y:0});
+              } else if(edge==='top'){ bS={x:-1,y:0}; bE={x:-1,y:0};
+                addLine({x:sx,y:H},{x:sx,y:H-Y}); addLine({x:sx,y:H-Y},{x:sx+X,y:H-Y}); addLine({x:sx+X,y:H-Y},{x:sx+X,y:H});
+              } else if(edge==='left'){ bS={x:0,y:1}; bE={x:0,y:1};
+                addLine({x:0,y:sy},{x:X,y:sy}); addLine({x:X,y:sy},{x:X,y:sy+Y}); addLine({x:X,y:sy+Y},{x:0,y:sy+Y});
+              } else if(edge==='right'){ bS={x:0,y:-1}; bE={x:0,y:-1};
+                addLine({x:W,y:sy+Y},{x:W-X,y:sy+Y}); addLine({x:W-X,y:sy+Y},{x:W-X,y:sy}); addLine({x:W-X,y:sy},{x:W,y:sy});
               }
             }
-            else if (cut.type === 'poly') {
-              let pts = cut.pts.slice();
-              if (pts.length < 2) throw new Error("Минимум 2 точки");
-              const onEdge = (p) => Math.abs(p.x) < EPS || Math.abs(p.x - W) < EPS || 
-                                  Math.abs(p.y) < EPS || Math.abs(p.y - H) < EPS;
-              if (!onEdge(pts[0])) throw new Error("Начальная точка должна лежать на краю заготовки");
-              if (!onEdge(pts[pts.length-1])) throw new Error("Конечная точка должна лежать на краю заготовки");
-              
-              if (hasSelfIntersection(pts)) throw new Error("Обнаружено самопересечение траектории");
-              for (let i=0; i<pts.length-1; i++) addLine(pts[i], pts[i+1]);
+            else if(['tri','L','arc'].includes(cut.type)){
+              var corner=cut.corner, x=cut.x, y=cut.y, r=cut.r, conv=cut.convex;
+              var p1, p2, p3;
+              if(corner==='bl'){ p1={x:x,y:0}; p2={x:x,y:y}; p3={x:0,y:y}; bS={x:1,y:0}; bE={x:0,y:-1}; }
+              if(corner==='tl'){ p1={x:0,y:H-y}; p2={x:x,y:H-y}; p3={x:x,y:H}; bS={x:0,y:-1}; bE={x:-1,y:0}; }
+              if(corner==='tr'){ p1={x:W-x,y:H}; p2={x:W-x,y:H-y}; p3={x:W,y:H-y}; bS={x:-1,y:0}; bE={x:0,y:1}; }
+              if(corner==='br'){ p1={x:W,y:y}; p2={x:W-x,y:y}; p3={x:W-x,y:0}; bS={x:0,y:1}; bE={x:1,y:0}; }
+
+              if(cut.type==='tri') addLine(p1, p3);
+              else if(cut.type==='L'){ addLine(p1, p2); addLine(p2, p3); }
+              else if(cut.type==='arc'){
+                var dx=p3.x-p1.x, dy=p3.y-p1.y;
+                var len=Math.hypot(dx,dy);
+                if(len<EPS) throw new Error('Точки совпадают');
+                if(2*r<len-EPS) throw new Error('Мин. радиус: '+fmt(len/2));
+                var h=Math.sqrt(Math.max(0, r*r-(len/2)*(len/2)));
+                var nx=-dy/len, ny=dx/len, sign=conv?1:-1;
+                var cx=(p1.x+p3.x)/2 + sign*h*nx;
+                var cy=(p1.y+p3.y)/2 + sign*h*ny;
+                var v1x=p1.x-cx, v1y=p1.y-cy, v2x=p3.x-cx, v2y=p3.y-cy;
+                var cr=v1x*v2y - v1y*v2x;
+                var dt=v1x*v2x + v1y*v2y;
+                addArc(p1, p3, r, cr<0?1:0, (Math.atan2(cr,dt)*180/Math.PI).toFixed(3));
+              }
             }
+            else if(cut.type==='poly'){
+              var pts=cut.pts.slice();
+              if(pts.length<2) throw new Error('Минимум 2 точки');
+              var onEdge=function(p){ return Math.abs(p.x)<EPS||Math.abs(p.x-W)<EPS||Math.abs(p.y)<EPS||Math.abs(p.y-H)<EPS; };
+              if(!onEdge(pts[0])) throw new Error('Начало должно быть на краю');
+              if(!onEdge(pts[pts.length-1])) throw new Error('Конец должен быть на краю');
+
+              var fP=pts[0], lP=pts[pts.length-1];
+              if(Math.abs(fP.x)<EPS) bS={x:0,y:1}; else if(Math.abs(fP.x-W)<EPS) bS={x:0,y:-1};
+              else if(Math.abs(fP.y)<EPS) bS={x:1,y:0}; else bS={x:-1,y:0};
+
+              if(Math.abs(lP.x)<EPS) bE={x:0,y:-1}; else if(Math.abs(lP.x-W)<EPS) bE={x:0,y:1};
+              else if(Math.abs(lP.y)<EPS) bE={x:-1,y:0}; else bE={x:1,y:0};
+
+              var inter=false;
+              for(var i=0;i<pts.length-1&&!inter;i++){
+                for(var j=i+2;j<pts.length-1&&!inter;j++){
+                  var d1=cross(pts[i],pts[i+1],pts[j]), d2=cross(pts[i],pts[i+1],pts[j+1]);
+                  var d3=cross(pts[j],pts[j+1],pts[i]), d4=cross(pts[j],pts[j+1],pts[i+1]);
+                  if(((d1>EPS&&d2<-EPS)||(d1<-EPS&&d2>EPS))&&((d3>EPS&&d4<-EPS)||(d3<-EPS&&d4>EPS))) inter=true;
+                }
+              }
+              if(inter) throw new Error('Самопересечение');
+              for(var i=0;i<pts.length-1;i++) addLine(pts[i], pts[i+1]);
+            }
+
+            if(cut.fillets && cut.fillets.length>0) return applyFillets(segs, cut.fillets, bS, bE);
             return segs;
           }
 
-          // === SVG ОТРИСОВКА ===
-          function renderSVG(container, W, H, cuts) {
+          var cross = function(a,b,c){ return (b.x-a.x)*(c.y-a.y) - (b.y-a.y)*(c.x-a.x); };
+          function getStrokeColor(p){ return p==='0.4'?'#22c55e':p==='2'?'#3b82f6':'#000000'; }
+          function getStrokeWidth(p){ return p==='no'?'1.5':p==='0.4'?'2':p==='2'?'2.5':'1.5'; }
+
+          function renderSVG(container, W, H, cuts, paints){
             $('#err').textContent = '';
-            const pad = 50;
-            const vbW = W + 2*pad;
-            const vbH = H + 2*pad;
-            const toSVG = (x, y) => ({ x: x + pad, y: vbH - y - pad });
+            var pad=50, vbW=W+2*pad, vbH=H+2*pad;
+            var toSVG=function(x,y){ return {x:x+pad, y:vbH-y-pad}; };
+            var o=toSVG(0,0), tl=toSVG(0,H), tr=toSVG(W,H), br=toSVG(W,0);
+            var sc = '';
+            var cols={bottom:getStrokeColor(paints.bottom), top:getStrokeColor(paints.top), left:getStrokeColor(paints.left), right:getStrokeColor(paints.right)};
+            var wids={bottom:getStrokeWidth(paints.bottom), top:getStrokeWidth(paints.top), left:getStrokeWidth(paints.left), right:getStrokeWidth(paints.right)};
 
-            const o = toSVG(0,0), tl = toSVG(0,H), tr = toSVG(W,H), br = toSVG(W,0);
-            let svgContent = `<path d="M ${fmt(o.x)},${fmt(o.y)} L ${fmt(tl.x)},${fmt(tl.y)} L ${fmt(tr.x)},${fmt(tr.y)} L ${fmt(br.x)},${fmt(br.y)} Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,4"/>`;
+            sc += '<path d="M '+fmt(o.x)+','+fmt(o.y)+' L '+fmt(br.x)+','+fmt(br.y)+'" fill="none" stroke="'+cols.bottom+'" stroke-width="'+wids.bottom+'"/>';
+            sc += '<path d="M '+fmt(br.x)+','+fmt(br.y)+' L '+fmt(tr.x)+','+fmt(tr.y)+'" fill="none" stroke="'+cols.right+'" stroke-width="'+wids.right+'"/>';
+            sc += '<path d="M '+fmt(tr.x)+','+fmt(tr.y)+' L '+fmt(tl.x)+','+fmt(tl.y)+'" fill="none" stroke="'+cols.top+'" stroke-width="'+wids.top+'"/>';
+            sc += '<path d="M '+fmt(tl.x)+','+fmt(tl.y)+' L '+fmt(o.x)+','+fmt(o.y)+'" fill="none" stroke="'+cols.left+'" stroke-width="'+wids.left+'"/>';
 
-            cuts.forEach((cut, cIdx) => {
+            cuts.forEach(function(cut, cIdx){
               try {
-                const segs = getCutSegments(cut, W, H);
-                if (segs.length === 0) return;
-
-                const letter = String.fromCharCode(65 + cIdx);
-                let cutD = '';
-                let ptIdx = 0;
-
-                segs.forEach((seg, i) => {
-                  const f = toSVG(seg.from.x, seg.from.y);
-                  const t = toSVG(seg.to.x, seg.to.y);
-                  if (i === 0) cutD += ` M ${fmt(f.x)},${fmt(f.y)}`;
-                  if (seg.type === 'LINE') cutD += ` L ${fmt(t.x)},${fmt(t.y)}`;
-                  else if (seg.type === 'ARC') cutD += ` A ${fmt(seg.r)},${fmt(seg.r)} 0 0 ${seg.sweep} ${fmt(t.x)},${fmt(t.y)}`;
-
-                  svgContent += `<text x="${fmt(f.x+3)}" y="${fmt(f.y-3)}" font-size="8" fill="#dc2626" font-weight="400">${letter}${ptIdx}</text>`;
-                  ptIdx++;
+                var segs = getCutSegments(cut, W, H);
+                if(segs.length===0) return;
+                var L = String.fromCharCode(65+cIdx), d='', pi=0;
+                segs.forEach(function(s, i){
+                  var f=toSVG(s.from.x,s.from.y), t=toSVG(s.to.x,s.to.y);
+                  if(i===0) d+=' M '+fmt(f.x)+','+fmt(f.y);
+                  if(s.type==='LINE') d+=' L '+fmt(t.x)+','+fmt(t.y);
+                  else if(s.type==='ARC'){
+                    // ✅ Инвертируем sweep из-за переворота оси Y в SVG (математика → экран)
+                    d+=' A '+fmt(s.r)+','+fmt(s.r)+' 0 0 '+(1-s.sweep)+' '+fmt(t.x)+','+fmt(t.y);
+                  }
+                  sc += '<text x="'+fmt(f.x+3)+'" y="'+fmt(f.y-3)+'" font-size="8" fill="#dc2626" font-weight="400">'+L+pi+'</text>';
+                  pi++;
                 });
-                
-                const last = segs[segs.length-1];
-                const lastT = toSVG(last.to.x, last.to.y);
-                svgContent += `<text x="${fmt(lastT.x+3)}" y="${fmt(lastT.y-3)}" font-size="8" fill="#dc2626" font-weight="400">${letter}${ptIdx}</text>`;
-                svgContent += `<path d="${cutD}" fill="none" stroke="#1e40af" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />`;
-              } catch(e) {}
+                var last=segs[segs.length-1], lt=toSVG(last.to.x,last.to.y);
+                sc += '<text x="'+fmt(lt.x+3)+'" y="'+fmt(lt.y-3)+'" font-size="8" fill="#dc2626" font-weight="400">'+L+pi+'</text>';
+                var pt = cut.paintType||'no';
+                sc += '<path d="'+d+'" fill="none" stroke="'+getStrokeColor(pt)+'" stroke-width="'+getStrokeWidth(pt)+'" stroke-linecap="round" stroke-linejoin="round"/>';
+              } catch(e){}
             });
 
-            const xAxis = toSVG(W+15, 0);
-            const yAxis = toSVG(0, H+15);
-
-            container.innerHTML = `
-              <svg viewBox="0 0 ${vbW} ${vbH}" preserveAspectRatio="xMidYMid meet">
-                <defs>
-                  <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
-                    <path d="M0,0 L6,3 L0,6 Z" fill="#64748b"/>
-                  </marker>
-                </defs>
-                <line x1="${fmt(o.x)}" y1="${fmt(o.y)}" x2="${fmt(xAxis.x)}" y2="${fmt(xAxis.y)}" stroke="#64748b" stroke-width="1.2" marker-end="url(#arrow)"/>
-                <line x1="${fmt(o.x)}" y1="${fmt(o.y)}" x2="${fmt(yAxis.x)}" y2="${fmt(yAxis.y)}" stroke="#64748b" stroke-width="1.2" marker-end="url(#arrow)"/>
-                <text x="${fmt(xAxis.x+6)}" y="${fmt(xAxis.y-5)}" font-size="10" fill="#475569">X</text>
-                <text x="${fmt(yAxis.x+4)}" y="${fmt(yAxis.y-6)}" font-size="10" fill="#475569">Y</text>
-                <text x="${fmt(o.x-18)}" y="${fmt(o.y+4)}" font-size="9" fill="#64748b" font-weight="500">0,0</text>
-                ${svgContent}
-              </svg>
-            `;
+            var xa=toSVG(W+15,0), ya=toSVG(0,H+15);
+            container.innerHTML = '<svg viewBox="0 0 '+vbW+' '+vbH+'" preserveAspectRatio="xMidYMid meet">'+
+              '<defs><marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#64748b"/></marker></defs>'+
+              '<line x1="'+fmt(o.x)+'" y1="'+fmt(o.y)+'" x2="'+fmt(xa.x)+'" y2="'+fmt(xa.y)+'" stroke="#64748b" stroke-width="1.2" marker-end="url(#arrow)"/>'+
+              '<line x1="'+fmt(o.x)+'" y1="'+fmt(o.y)+'" x2="'+fmt(ya.x)+'" y2="'+fmt(ya.y)+'" stroke="#64748b" stroke-width="1.2" marker-end="url(#arrow)"/>'+
+              '<text x="'+fmt(xa.x+6)+'" y="'+fmt(xa.y-5)+'" font-size="10" fill="#475569">X</text>'+
+              '<text x="'+fmt(ya.x+4)+'" y="'+fmt(ya.y-6)+'" font-size="10" fill="#475569">Y</text>'+
+              '<text x="'+fmt(o.x-18)+'" y="'+fmt(o.y+4)+'" font-size="9" fill="#64748b" font-weight="500">0,0</text>'+sc+'</svg>';
           }
 
-          // === ТЕКСТОВЫЙ ВЫВОД ===
-          function generateOutput(W, H, cuts) {
-            const lines = [`RECT: W=${fmt(W)}, H=${fmt(H)}`];
-            const baseID = 1000;
-
-            cuts.forEach((cut, cIdx) => {
+          function generateOutput(W, H, cuts){
+            var lines=['RECT: W='+fmt(W)+', H='+fmt(H)], baseID=1000;
+            cuts.forEach(function(cut, cIdx){
               try {
-                const segs = getCutSegments(cut, W, H);
-                if (segs.length === 0) return;
-
-                const ID = baseID + (cIdx + 1) * 10;
-                const s = segs[0].from;
-
+                var segs=getCutSegments(cut, W, H);
+                if(segs.length===0) return;
+                var ID=baseID+(cIdx+1)*10, s=segs[0].from;
                 lines.push('');
-                lines.push(`<Machining ID="${ID}" Type="3" IsGenCode="2" Face="5" Depth="18.000" X="${fmt(s.x)}" Y="${fmt(s.y)}" Pocket="0" ToolOffset="左">`);
+                lines.push('<Machining ID="'+ID+'" Type="3" IsGenCode="2" Face="5" Depth="18.000" X="'+fmt(s.x)+'" Y="'+fmt(s.y)+'" Pocket="0" ToolOffset="左">');
                 lines.push('  <Lines>');
-                
-                segs.forEach((seg, i) => {
-                  const e = seg.to;
-                  const ang = seg.type === 'ARC' ? seg.angle : '0.000';
-                  lines.push(`    <Line LineID="${i+1}" EndX="${fmt(e.x)}" EndY="${fmt(e.y)}" Angle="${ang}" />`);
+                segs.forEach(function(s, i){
+                  var e=s.to, a=s.angle||'0.000';
+                  lines.push('    <Line LineID="'+(i+1)+'" EndX="'+fmt(e.x)+'" EndY="'+fmt(e.y)+'" Angle="'+a+'" />');
                 });
-                
-                lines.push('  </Lines>');
-                lines.push('</Machining>');
-              } catch(e) {
-                lines.push(`<!-- Ошибка в вырезе #${cIdx+1}: ${e.message} -->`);
-              }
+                lines.push('  </Lines>'); lines.push('</Machining>');
+              } catch(e){ lines.push('<!-- Ошибка в вырезе #'+(cIdx+1)+': '+e.message+' -->'); }
             });
-
             return lines.length ? lines.join('\n') : '// Нет вырезов';
           }
 
-          // === UI ===
-          function init() {
-            const cutsList = $('#cuts-list');
-            const menu = $('#type-menu');
+          function init(){
+            var cutsList=$('#cuts-list'), menu=$('#type-menu');
 
-            function updateOffsetOptions(edge, select) {
-              if (edge === 'top' || edge === 'bottom') {
-                select.innerHTML = '<option value="left">Левой</option><option value="right">Правой</option>';
-              } else {
-                select.innerHTML = '<option value="top">Верхней</option><option value="bottom">Нижней</option>';
-              }
+            function updateOffsetOptions(edge, sel){
+              sel.innerHTML = (edge==='top'||edge==='bottom') ? '<option value="left">Левой</option><option value="right">Правой</option>' : '<option value="top">Верхней</option><option value="bottom">Нижней</option>';
             }
 
-            function buildForm(type, data) {
-              let html = `<div class="cut-params">`;
-              if (type === 'u') {
-                html += `<label>Сторона: <select class="p-edge">
-                  <option value="bottom" ${data?.edge==='bottom'?'selected':''}>Низ</option>
-                  <option value="top" ${data?.edge==='top'?'selected':''}>Верх</option>
-                  <option value="left" ${data?.edge==='left'?'selected':''}>Лево</option>
-                  <option value="right" ${data?.edge==='right'?'selected':''}>Право</option>
-                </select></label>`;
-                html += `<label>Отступ от: <select class="p-off-dir"></select></label>`;
-                html += `<label>Отступ: <input type="number" class="p-offset" value="${data?.offset||0}" step="0.001" min="0"></label>`;
-                html += `<label>X: <input type="number" class="p-x" value="${data?.X||50}" step="0.001" min="0.001"></label>`;
-                html += `<label>Y: <input type="number" class="p-y" value="${data?.Y||25}" step="0.001" min="0.001"></label>`;
-              } else if (type === 'poly') {
-                html += `<div class="poly-list"><label style="font-weight:500">Точки (x, y):</label>`;
-                const pts = data?.pts || [{x:0,y:20}, {x:105,y:80}, {x:210,y:20}];
-                pts.forEach(p => {
-                  html += `<div class="poly-row"><input type="number" class="p-poly-x" value="${p.x}" step="0.001"><input type="number" class="p-poly-y" value="${p.y}" step="0.001"><button class="btn-sm btn-danger rm-pt">✕</button></div>`;
-                });
-                html += `<div style="display:flex; gap:0.3rem; margin-top:0.2rem;">
-                           <button class="btn-sm add-pt" style="flex:1">+ Точка</button>
-                           <button class="btn-sm reverse-pts" style="flex:1; background:#64748b">↺ Порядок</button>
-                         </div></div>`;
-              } else {
-                html += `<label>Угол: <select class="p-corner">${['bl','tl','tr','br'].map(c=>`<option value="${c}" ${data?.corner===c?'selected':''}>${c==='bl'?'Низ-лево':c==='tl'?'Верх-лево':c==='tr'?'Верх-право':'Низ-право'}</option>`).join('')}</select></label>`;
-                html += `<label>X (по оси X): <input type="number" class="p-x" value="${data?.x||30}" step="0.001" min="0.001"></label>`;
-                html += `<label>Y (по оси Y): <input type="number" class="p-y" value="${data?.y||30}" step="0.001" min="0.001"></label>`;
-                if (type === 'arc') {
-                  html += `</div><div class="cut-params" style="margin-top:0.3rem;border-top:1px dashed #cbd5e1;padding-top:0.3rem">`;
-                  html += `<label>Радиус R: <input type="number" class="p-r" value="${data?.r||20}" step="0.001" min="0.001"></label>`;
-                  html += `<label>Тип: <select class="p-convex"><option value="1" ${data?.convex?'selected':''}>Выпуклый</option><option value="0" ${!data?.convex?'selected':''}>Вогнутый</option></select></label>`;
-                }
+            function buildFilletSection(type, data){
+              if(!['u','L','tri','arc','poly'].includes(type)) return '';
+              var pc = type==='u'?4:type==='L'?3:type==='tri'?2:type==='arc'?2:(data?.pts?.length||2);
+              var fdata = data?.fillets || Array(pc).fill(null).map(function(){return {enabled:false,radius:10};});
+              var h = '<div class="fillet-section"><div class="paint-label">Скругление углов:</div>';
+              for(var i=0;i<pc;i++){
+                var f=fdata[i]||{enabled:false,radius:10};
+                h += '<div class="fillet-point"><label><input type="checkbox" class="fillet-check" data-idx="'+i+'" '+(f.enabled?'checked':'')+'> Точка '+i+'</label>'+
+                  '<input type="number" class="fillet-radius" data-idx="'+i+'" value="'+f.radius+'" step="0.001" min="0.001" '+(!f.enabled?'disabled':'')+'>'+
+                  '<span style="font-size:0.75rem;color:#64748b;">мм</span></div>';
               }
-              html += `</div>`;
-              return html;
+              h += '</div>'; return h;
             }
 
-            function addCutUI(type, data = {}) {
-              const div = document.createElement('div');
-              div.className = 'cut-card';
-              div.dataset.type = type;
-              div.innerHTML = `<div class="cut-header"><span></span><button class="btn-sm btn-danger rm-cut">✕</button></div>` + buildForm(type, data);
+            function buildPaintSection(type, data){
+              return '<div class="paint-section"><div class="paint-label">Кромка:</div><div class="paint-row"><select class="paint-select">'+
+                '<option value="no" '+((data?.paintType||'no')==='no'?'selected':'')+'>Нет кромки</option>'+
+                '<option value="0.4" '+(data?.paintType==='0.4'?'selected':'')+'>0.4 мм (зелёная)</option>'+
+                '<option value="2" '+(data?.paintType==='2'?'selected':'')+'>2 мм (синяя)</option></select></div></div>';
+            }
+
+            function buildForm(type, data){
+              var h='<div class="cut-params">';
+              if(type==='u'){
+                h+='<label>Сторона: <select class="p-edge"><option value="bottom" '+(data?.edge==='bottom'?'selected':'')+'>Низ</option><option value="top" '+(data?.edge==='top'?'selected':'')+'>Верх</option><option value="left" '+(data?.edge==='left'?'selected':'')+'>Лево</option><option value="right" '+(data?.edge==='right'?'selected':'')+'>Право</option></select></label>'+
+                  '<label>Отступ от: <select class="p-off-dir"></select></label><label>Отступ: <input type="number" class="p-offset" value="'+(data?.offset||0)+'" step="0.001" min="0"></label>'+
+                  '<label>X: <input type="number" class="p-x" value="'+(data?.X||50)+'" step="0.001" min="0.001"></label><label>Y: <input type="number" class="p-y" value="'+(data?.Y||25)+'" step="0.001" min="0.001"></label>';
+              } else if(type==='poly'){
+                h+='<div class="poly-list"><label style="font-weight:500">Точки (x, y):</label>';
+                var pts=data?.pts||[{x:0,y:20},{x:105,y:80},{x:210,y:20}];
+                pts.forEach(function(p){ h+='<div class="poly-row"><input type="number" class="p-poly-x" value="'+p.x+'" step="0.001"><input type="number" class="p-poly-y" value="'+p.y+'" step="0.001"><button class="btn-sm btn-danger rm-pt">✕</button></div>'; });
+                h+='<div style="display:flex;gap:0.3rem;margin-top:0.2rem;"><button class="btn-sm add-pt" style="flex:1">+ Точка</button><button class="btn-sm reverse-pts" style="flex:1;background:#64748b">↺ Порядок</button></div></div>';
+              } else {
+                var cs=['bl','tl','tr','br'], cn={bl:'Низ-лево',tl:'Верх-лево',tr:'Верх-право',br:'Низ-право'}, opts='';
+                cs.forEach(function(c){ opts+='<option value="'+c+'" '+(data?.corner===c?'selected':'')+'>'+cn[c]+'</option>'; });
+                h+='<label>Угол: <select class="p-corner">'+opts+'</select></label><label>X (по оси X): <input type="number" class="p-x" value="'+(data?.x||30)+'" step="0.001" min="0.001"></label><label>Y (по оси Y): <input type="number" class="p-y" value="'+(data?.y||30)+'" step="0.001" min="0.001"></label>';
+                if(type==='arc') h+='</div><div class="cut-params" style="margin-top:0.3rem;border-top:1px dashed #cbd5e1;padding-top:0.3rem"><label>Радиус R: <input type="number" class="p-r" value="'+(data?.r||20)+'" step="0.001" min="0.001"></label><label>Тип: <select class="p-convex"><option value="1" '+(data?.convex?'selected':'')+'>Выпуклый</option><option value="0" '+(!data?.convex?'selected':'')+'>Вогнутый</option></select></label>';
+              }
+              h+='</div>'+buildFilletSection(type, data)+buildPaintSection(type, data);
+              return h;
+            }
+
+            function addCutUI(type, data){
+              var div=document.createElement('div'); div.className='cut-card'; div.dataset.type=type;
+              div.innerHTML='<div class="cut-header"><span></span><button class="btn-sm btn-danger rm-cut">✕</button></div>'+buildForm(type, data);
               cutsList.appendChild(div);
-              
-              const edgeSelect = div.querySelector('.p-edge');
-              const offsetSelect = div.querySelector('.p-off-dir');
-              if (edgeSelect && offsetSelect) {
-                updateOffsetOptions(edgeSelect.value, offsetSelect);
-                if (data?.offsetFrom) {
-                  const opt = Array.from(offsetSelect.options).find(o => o.value === data.offsetFrom);
-                  if (opt) opt.selected = true;
-                }
-                edgeSelect.onchange = (e) => updateOffsetOptions(e.target.value, offsetSelect);
-              }
-              
+              var es=div.querySelector('.p-edge'), os=div.querySelector('.p-off-dir');
+              if(es&&os){ updateOffsetOptions(es.value, os); if(data?.offsetFrom){ var opt=Array.from(os.options).find(function(o){return o.value===data.offsetFrom;}); if(opt) opt.selected=true; }
+                es.onchange=function(e){ updateOffsetOptions(e.target.value, os); }; }
               renumberCuts();
-              div.querySelector('.rm-cut').onclick = () => { div.remove(); renumberCuts(); };
-              
-              if (type === 'poly') {
-                const list = div.querySelector('.poly-list');
-                const addBtn = div.querySelector('.add-pt');
-                const revBtn = div.querySelector('.reverse-pts');
-                
-                addBtn.onclick = () => {
-                  const row = document.createElement('div'); row.className='poly-row';
-                  row.innerHTML = `<input type="number" class="p-poly-x" value="0" step="0.001"><input type="number" class="p-poly-y" value="0" step="0.001"><button class="btn-sm btn-danger rm-pt">✕</button>`;
-                  list.insertBefore(row, addBtn.parentElement);
-                  row.querySelector('.rm-pt').onclick = () => { row.remove(); };
-                };
-                div.querySelectorAll('.rm-pt').forEach(b => b.onclick = () => { b.closest('.poly-row').remove(); });
-                
-                revBtn.onclick = () => {
-                   const rows = Array.from(list.querySelectorAll('.poly-row'));
-                   const btnsContainer = addBtn.parentElement;
-                   rows.reverse().forEach(row => list.insertBefore(row, btnsContainer));
-                };
+              div.querySelector('.rm-cut').onclick=function(){ div.remove(); renumberCuts(); };
+              div.querySelectorAll('.fillet-check').forEach(function(cb){
+                cb.onchange=function(e){ var idx=e.target.dataset.idx, ri=div.querySelector('.fillet-radius[data-idx="'+idx+'"]'); if(ri) ri.disabled=!e.target.checked; };
+              });
+              if(type==='poly'){
+                var list=div.querySelector('.poly-list'), ab=div.querySelector('.add-pt'), rb=div.querySelector('.reverse-pts');
+                ab.onclick=function(){ var r=document.createElement('div'); r.className='poly-row';
+                  r.innerHTML='<input type="number" class="p-poly-x" value="0" step="0.001"><input type="number" class="p-poly-y" value="0" step="0.001"><button class="btn-sm btn-danger rm-pt">✕</button>';
+                  list.insertBefore(r, ab.parentElement); syncFilletUI(div); r.querySelector('.rm-pt').onclick=function(){ r.remove(); syncFilletUI(div); }; };
+                div.querySelectorAll('.rm-pt').forEach(function(b){ b.onclick=function(){ b.closest('.poly-row').remove(); syncFilletUI(div); }; });
+                rb.onclick=function(){ var rows=Array.from(list.querySelectorAll('.poly-row')), c=ab.parentElement; rows.reverse().forEach(function(r){ list.insertBefore(r, c); }); syncFilletUI(div); };
               }
             }
 
-            $('#add-cut').onclick = (e) => {
-              e.stopPropagation();
-              menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
-            };
-            menu.querySelectorAll('.menu-item').forEach(item => {
-              item.onclick = () => { addCutUI(item.dataset.type); menu.style.display = 'none'; };
-            });
-            document.addEventListener('click', () => menu.style.display = 'none');
-
-            function parseCutData(el) {
-              const type = el.dataset.type;
-              const base = { type };
-              if (type === 'u') {
-                base.edge = el.querySelector('.p-edge').value;
-                base.offsetFrom = el.querySelector('.p-off-dir').value;
-                base.offset = parseFloat(el.querySelector('.p-offset').value);
-                base.X = parseFloat(el.querySelector('.p-x').value);
-                base.Y = parseFloat(el.querySelector('.p-y').value);
-              } else if (type === 'poly') {
-                base.pts = Array.from(el.querySelectorAll('.poly-row')).map(row => ({
-                  x: parseFloat(row.querySelector('.p-poly-x').value),
-                  y: parseFloat(row.querySelector('.p-poly-y').value)
-                }));
-              } else {
-                base.corner = el.querySelector('.p-corner').value;
-                base.x = parseFloat(el.querySelector('.p-x').value);
-                base.y = parseFloat(el.querySelector('.p-y').value);
-                if (type === 'arc') {
-                  base.r = parseFloat(el.querySelector('.p-r').value);
-                  base.convex = el.querySelector('.p-convex').value === '1';
-                }
+            function syncFilletUI(card){
+              if(card.dataset.type!=='poly') return;
+              var pts=Array.from(card.querySelectorAll('.poly-row')).map(function(r){ return {x:parseFloat(r.querySelector('.p-poly-x').value)||0, y:parseFloat(r.querySelector('.p-poly-y').value)||0}; });
+              var old={};
+              card.querySelectorAll('.fillet-check').forEach(function(cb){ var i=parseInt(cb.dataset.idx), ri=card.querySelector('.fillet-radius[data-idx="'+i+'"]'); old[i]={enabled:cb.checked, radius:ri?parseFloat(ri.value):10}; });
+              var h='<div class="fillet-section"><div class="paint-label">Скругление углов:</div>';
+              for(var i=0;i<pts.length;i++){
+                var f=old[i]||{enabled:false,radius:10};
+                h+='<div class="fillet-point"><label><input type="checkbox" class="fillet-check" data-idx="'+i+'" '+(f.enabled?'checked':'')+'> Точка '+i+'</label><input type="number" class="fillet-radius" data-idx="'+i+'" value="'+f.radius+'" step="0.001" min="0.001" '+(!f.enabled?'disabled':'')+'><span style="font-size:0.75rem;color:#64748b;">мм</span></div>';
               }
+              h+='</div>';
+              var oldSec=card.querySelector('.fillet-section'), tmp=document.createElement('div'); tmp.innerHTML=h;
+              if(oldSec) oldSec.replaceWith(tmp.firstChild);
+              tmp.querySelectorAll('.fillet-check').forEach(function(cb){ cb.onchange=function(e){ var idx=e.target.dataset.idx, ri=card.querySelector('.fillet-radius[data-idx="'+idx+'"]'); if(ri) ri.disabled=!e.target.checked; }; });
+            }
+
+            $('#add-cut').onclick=function(e){ e.stopPropagation(); menu.style.display=menu.style.display==='block'?'none':'block'; };
+            menu.querySelectorAll('.menu-item').forEach(function(it){ it.onclick=function(){ addCutUI(it.dataset.type); menu.style.display='none'; }; });
+            document.addEventListener('click', function(){ menu.style.display='none'; });
+
+            function parseCutData(el){
+              var type=el.dataset.type, base={type};
+              if(type==='u'){ base.edge=el.querySelector('.p-edge').value; base.offsetFrom=el.querySelector('.p-off-dir').value; base.offset=parseFloat(el.querySelector('.p-offset').value); base.X=parseFloat(el.querySelector('.p-x').value); base.Y=parseFloat(el.querySelector('.p-y').value); }
+              else if(type==='poly'){ base.pts=Array.from(el.querySelectorAll('.poly-row')).map(function(r){ return {x:parseFloat(r.querySelector('.p-poly-x').value), y:parseFloat(r.querySelector('.p-poly-y').value)}; }); }
+              else { base.corner=el.querySelector('.p-corner').value; base.x=parseFloat(el.querySelector('.p-x').value); base.y=parseFloat(el.querySelector('.p-y').value); if(type==='arc'){ base.r=parseFloat(el.querySelector('.p-r').value); base.convex=el.querySelector('.p-convex').value==='1'; } }
+              var fillets=[]; el.querySelectorAll('.fillet-check').forEach(function(cb){ var i=parseInt(cb.dataset.idx), ri=el.querySelector('.fillet-radius[data-idx="'+i+'"]'); fillets[i]={enabled:cb.checked, radius:ri?parseFloat(ri.value):10, pointIdx:i}; });
+              if(fillets.length>0) base.fillets=fillets;
+              var ps=el.querySelector('.paint-select'); if(ps) base.paintType=ps.value;
               return base;
             }
 
-            $('#do-calc').onclick = () => {
-              $('#poly-notes').innerHTML = '';
-              const W = parseFloat($('#c-w').value);
-              const H = parseFloat($('#c-h').value);
-              if (isNaN(W)||isNaN(H)||W<EPS||H<EPS) { showError('W и H должны быть > 0'); return; }
-              
-              const cuts = $$('.cut-card').map(parseCutData);
-              
-              const polyNotes = [];
-              cuts.forEach((cut, idx) => {
-                if (cut.type === 'poly' && cut.pts && cut.pts.length > 0) {
-                  const letter = String.fromCharCode(65 + idx);
-                  const lastIdx = cut.pts.length - 1;
-                  polyNotes.push(`Внимание, траектория произвольного паза - от ${letter}0 до ${letter}${lastIdx}`);
-                }
-              });
-              $('#poly-notes').innerHTML = polyNotes.join('<br>');
-
-              try {
-                renderSVG($('#svg-area'), W, H, cuts);
-                $('#path-out').textContent = generateOutput(W, H, cuts);
-                window.__calcResult = {W, H, cuts};
-              } catch(e) { showError(e.message); }
+            $('#do-calc').onclick=function(){
+              $('#poly-notes').innerHTML='';
+              var W=parseFloat($('#c-w').value), H=parseFloat($('#c-h').value);
+              var paints={bottom:$('#paint-bottom').value, top:$('#paint-top').value, left:$('#paint-left').value, right:$('#paint-right').value};
+              if(isNaN(W)||isNaN(H)||W<EPS||H<EPS){ showError('W и H должны быть > 0'); return; }
+              var cuts=$$('.cut-card').map(parseCutData);
+              var pn=[]; cuts.forEach(function(c,i){ if(c.type==='poly'&&c.pts?.length>0) pn.push('Внимание, траектория произвольного паза - от '+String.fromCharCode(65+i)+'0 до '+String.fromCharCode(65+i)+(c.pts.length-1)); });
+              $('#poly-notes').innerHTML=pn.join('<br>');
+              try { renderSVG($('#svg-area'), W, H, cuts, paints); $('#path-out').textContent=generateOutput(W, H, cuts); window.__calcResult={W,H,cuts,paints}; }
+              catch(e){ showError(e.message); }
             };
-            
-            $('#export-desc').onclick = () => {
-              if (!window.__calcResult) { showError('Сначала выполните расчёт'); return; }
-              navigator.clipboard?.writeText($('#path-out').textContent).then(()=>alert('Скопировано в буфер')).catch(()=>alert('Выделите текст вручную'));
-            };
+            $('#export-desc').onclick=function(){ if(!window.__calcResult){ showError('Сначала выполните расчёт'); return; } navigator.clipboard?.writeText($('#path-out').textContent).then(function(){alert('Скопировано');}).catch(function(){alert('Выделите вручную');}); };
 
-            addCutUI('u', {edge:'top', offsetFrom:'left', offset:50, X:100, Y:25});
+            cutsList.innerHTML=''; addCutUI('L', {corner:'bl', x:30, y:30});
           }
-
-          if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-          else init();
+          if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init); else init();
         })();
-        </script>
-      </div>
+      </script>
     </div>
-  </body>
+  </div>
+
+  <h2>Ссылки</h2>
+  <ul>
+    <li><a href="https://proowler.github.io/LIK-calc">Страница на Github Pages</a></li>
+    <li><a href="https://github.com/ProOwler/LIK-calc">Репозиторий</a></li>
+  </ul>
+</div>
+</body>
 </html>
